@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+webhooks.db
+*.sqlite
+*.sqlite3
+.env
+tmp/
