@@ -31,6 +31,8 @@ In-process background worker
 
 Webhook providers expect sub-second acknowledgments and usually retry aggressively on timeouts. The endpoint does only deterministic local work: parse JSON, compute idempotency, persist the raw event, and schedule processing. It does not wait on OpenAI, state projection, or any slow downstream dependency.
 
+This assessment uses FastAPI `BackgroundTasks` for local simplicity. Production would replace FastAPI `BackgroundTasks` with a durable queue like Celery/SQS.
+
 ## Why Raw Payloads Are Stored First
 
 LLM calls can fail, model behavior can change, schemas can evolve, and bugs can happen in normalizers. Persisting `payload_json` before processing gives the system an audit trail and replay source. `POST /admin/replay/{raw_event_id}` resets a raw event for reprocessing.

@@ -28,6 +28,13 @@ def test_maersk_gate_in_classified_as_shipment_picked_up(client, samples):
     assert event["entity_key"] == "SHIPMENT:MAEU240498712:MSKU7748112"
 
 
+def test_malformed_json_returns_clean_400(client):
+    response = client.post("/webhooks/vendor", content="{not-json", headers={"Content-Type": "application/json"})
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Malformed JSON payload"}
+
+
 def test_maersk_vessel_departed_classified_as_shipment_in_transit(client, samples):
     post_payload(client, samples["maersk_vessel_departed"])
 

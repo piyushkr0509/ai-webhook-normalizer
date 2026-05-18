@@ -2,6 +2,7 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, status
+from json import JSONDecodeError
 from sqlalchemy.orm import Session
 
 from app import models
@@ -26,7 +27,11 @@ async def receive_webhook(
     db: Session = Depends(get_db),
     x_webhook_source: str | None = Header(default=None),
 ) -> WebhookAccepted:
-    payload = await request.json()
+    try:
+        payload = await request.json()
+    except JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Malformed JSON payload") from None
+
     if not isinstance(payload, dict):
         raise HTTPException(status_code=400, detail="Webhook payload must be a JSON object")
 
